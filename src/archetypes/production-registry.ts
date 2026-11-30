@@ -2,10 +2,7 @@ import { access, readFile } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import { SchemaError } from '../core/errors';
 import { resolvePackagePath, resolvePackageRoot } from '../core/package-root';
-import {
-  ProductionArchetypeRegistrySchema,
-  type ProductionArchetypeRegistry,
-} from './production-schema';
+import { ProductionArchetypeRegistrySchema, type ProductionArchetypeRegistry } from '../domain';
 
 export const DEFAULT_PRODUCTION_ARCHETYPE_REGISTRY_PATH = resolvePackagePath(
   import.meta.url,

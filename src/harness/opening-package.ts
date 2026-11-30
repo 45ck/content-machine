@@ -354,6 +354,7 @@ function hasContiguousExactCaptionTiming(
 }
 
 /** Validate and write the packaging-only opening slice for one canonical packet. */
+// eslint-disable-next-line max-lines-per-function, complexity -- linear checklist of gate checks; splitting hurts readability
 export async function buildOpeningPackage(
   request: OpeningPackageRequest
 ): Promise<
@@ -508,7 +509,7 @@ export async function buildOpeningPackage(
         {
           id: 'format_reject_conditions_match',
           passed:
-            selectedAdapter !== null &&
+            selectedAdapter != null &&
             silentPacket !== null &&
             sameStringSet(
               silentPacket.silent_compiler_binding.reject_conditions,

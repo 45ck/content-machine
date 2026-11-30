@@ -231,7 +231,7 @@ export {
   ProductionCostClassSchema,
   type ProductionArchetype,
   type ProductionArchetypeRegistry,
-} from './archetypes/production-schema';
+} from './domain';
 export {
   TimestampsToVisualsRequestSchema,
   runTimestampsToVisuals,
