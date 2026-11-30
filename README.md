@@ -23,6 +23,13 @@ Through **[Calvin Kennedy](https://calvinkennedy.com/work-with-me/)** and
 us or discuss a tailored implementation. Any project or continuing support is
 separately scoped; it is not support for this unmaintained repository.
 
+### Relationship to Content Factory
+
+[Content Factory](https://github.com/45ck/content-factory) is the active successor.
+It treats this repository as read-only lineage: it reads the ideas, pins an exact
+commit and never writes here. Parts it may adopt later are listed in
+[docs/content-factory-handoff.md](docs/content-factory-handoff.md).
+
 The documentation below describes the original project. Installation instructions,
 provider integrations and roadmap notes are retained as reference, not a promise
 of current compatibility or future releases.
