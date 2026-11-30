@@ -6,8 +6,11 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
+      # Majors (zod 4, vite 8, ...) need code migrations in a retired repo,
+      # so keep them out of the group; any that arrive alone can be closed.
       security:
         applies-to: security-updates
+        update-types: [minor, patch]
         patterns: ['*']
       npm-minor-patch:
         applies-to: version-updates
