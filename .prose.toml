@@ -1,0 +1,10 @@
+# Settings for qa/lint-prose.sh (Harper + Vale on Markdown).
+# content-machine writes American English, and cspell (cspell.json) already owns spelling here.
+dialect = "us"
+include = ["*.md"]
+exclude = ["vendor/**", "**/vendor/**", "node_modules/**", "archive/**", "experiments/**", "docs/research/**", "CHANGELOG.md"]
+harper_ignore_extra = ["SpellCheck"]
+vocabulary = [
+  ".vale/styles/config/vocabularies/Shared/accept.txt",
+  ".vale/styles/config/vocabularies/Local/accept.txt",
+]
