@@ -28,8 +28,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # Install scripts fetch ffmpeg-static, which the clip-extract tests need.
-      - run: npm ci --no-audit --no-fund
+      # onnxruntime-node's install script 404s, so skip install scripts and
+      # only fetch the ffmpeg-static binary the clip-extract tests need.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm rebuild ffmpeg-static
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
