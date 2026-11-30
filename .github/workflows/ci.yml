@@ -55,11 +55,11 @@ jobs:
 
   dependency-review:
     name: dependency-review
+    # Skipped jobs count as passing for required checks, so pushes skip the VM.
+    if: github.event_name == 'pull_request'
     runs-on: ubicloud-standard-2-ubuntu-2404
     timeout-minutes: 5
     steps:
-      # Required check: on push it reports success without doing work.
-      - if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
