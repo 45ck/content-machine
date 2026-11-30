@@ -32,6 +32,10 @@ jobs:
       # only fetch the ffmpeg-static binary the clip-extract tests need.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm rebuild ffmpeg-static
+      # Some tests spawn plain `ffmpeg`/`ffprobe`, so put the static binaries on PATH.
+      - run: |
+          dirname "$(node -p "require('ffmpeg-static')")" >> "$GITHUB_PATH"
+          dirname "$(node -p "require('ffprobe-static').path")" >> "$GITHUB_PATH"
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
