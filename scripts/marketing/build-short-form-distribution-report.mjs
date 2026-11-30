@@ -266,12 +266,25 @@ async function main() {
   await mkdir(batchRootAbs, { recursive: true });
 
   await writeFile(reportJsonPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  await writeFile(reportMdPath, buildMarkdownReport({ report, relativeTo: batchRootAbs }) + '\n', 'utf8');
+  await writeFile(
+    reportMdPath,
+    buildMarkdownReport({ report, relativeTo: batchRootAbs }) + '\n',
+    'utf8'
+  );
 
   const { capturedAt, windows: csvWindows } = collectWindowsForCsv(report);
   const csvLines = [];
   csvLines.push(
-    toCsvRow(['briefId', 'platform', 'window', 'status', 'dueAt', 'capturedAt', 'publishedUrl', 'path'])
+    toCsvRow([
+      'briefId',
+      'platform',
+      'window',
+      'status',
+      'dueAt',
+      'capturedAt',
+      'publishedUrl',
+      'path',
+    ])
   );
   for (const w of csvWindows) {
     csvLines.push(
@@ -297,4 +310,3 @@ main().catch((err) => {
   console.error(err instanceof Error ? (err.stack ?? err.message) : String(err));
   process.exitCode = 2;
 });
-
