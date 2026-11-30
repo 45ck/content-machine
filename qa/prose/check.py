@@ -161,29 +161,53 @@ def git(*args: str) -> str:
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
-def diff_path(header: str) -> str | None:
+C_ESCAPES = {ord("a"): 7, ord("b"): 8, ord("t"): 9, ord("n"): 10, ord("v"): 11, ord("f"): 12,
+             ord("r"): 13, ord('"'): 34, ord("\\"): 92}
+
+
+def unquote_c(raw: bytes) -> bytes:
+    """Undo git's C-style path quoting at the byte level (octal escapes, quotes, tabs)."""
+    out, i = bytearray(), 0
+    while i < len(raw):
+        if raw[i] == 92 and i + 1 < len(raw):
+            nxt = raw[i + 1]
+            if 48 <= nxt <= 55 and i + 3 < len(raw):
+                out.append(int(raw[i + 1:i + 4], 8))
+                i += 4
+                continue
+            out.append(C_ESCAPES.get(nxt, nxt))
+            i += 2
+            continue
+        out.append(raw[i])
+        i += 1
+    return bytes(out)
+
+
+def diff_path(header: bytes) -> str | None:
     """Decode the path in a `+++ b/...` header (tab-terminated, maybe C-quoted)."""
-    raw = header[4:].rstrip("\n").split("\t", 1)[0]
-    if raw.startswith('"') and raw.endswith('"'):
-        raw = raw[1:-1].encode("latin-1", "backslashreplace").decode("unicode_escape").encode("latin-1").decode("utf-8")
-    return raw[2:] if raw.startswith("b/") else None
+    raw = header[4:].rstrip(b"\n")
+    if raw.startswith(b'"'):
+        raw = unquote_c(raw[1:raw.rfind(b'"')])
+    else:
+        raw = raw.split(b"\t", 1)[0]
+    path = raw.decode("utf-8", "surrogateescape")
+    return path[2:] if path.startswith("b/") else None
 
 
 def changed_lines(diff_args: list[str]) -> dict[str, set[int]]:
     """Map each changed file to the line numbers the diff adds."""
     out = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
-                          "--unified=0", "--diff-filter=ACMR", *diff_args],
-                         capture_output=True, text=True, encoding="utf-8")
+                          "--unified=0", "--diff-filter=ACMR", *diff_args], capture_output=True)
     if out.returncode != 0:
-        sys.exit(f"prose: git diff failed: {out.stderr.strip()}")
+        sys.exit(f"prose: git diff failed: {out.stderr.decode(errors='replace').strip()}")
     result: dict[str, set[int]] = {}
     current = None
-    for line in out.stdout.splitlines():
-        if line.startswith("+++ "):
+    for line in out.stdout.split(b"\n"):
+        if line.startswith(b"+++ "):
             current = diff_path(line)
             if current:
                 result.setdefault(current, set())
-        elif current and (m := HUNK.match(line)):
+        elif current and line.startswith(b"@@") and (m := HUNK.match(line.decode("utf-8", "replace"))):
             start, count = int(m.group(1)), int(m.group(2) or 1)
             result[current].update(range(start, start + count))
     return result
