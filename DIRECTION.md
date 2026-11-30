@@ -1,6 +1,6 @@
 # Direction — Where Content Machine Is Heading
 
-**Status:** Active (adopted 2026-04-21)
+**Status:** Historical. Adopted 2026-04-21; development stopped 2026-11-14 (see README project status). Successor: [content-factory](https://github.com/45ck/content-factory).
 **Source:** [`docs/research/external/imports-20260421/CONTENT_MACHINE_FINDINGS_AND_PLAN_2026-04-12.md`](docs/research/external/imports-20260421/CONTENT_MACHINE_FINDINGS_AND_PLAN_2026-04-12.md)
 **Tracking:** Beads epic [`content-machine-7tf`](#phase-plan) (P0)
 
