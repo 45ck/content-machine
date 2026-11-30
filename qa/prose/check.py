@@ -4,7 +4,7 @@
 By default only the lines a change adds are reported, so existing text never
 blocks unrelated work and CI cost stays proportional to the diff.
 
-    qa/lint-prose.sh                 # lines changed vs origin/main
+    qa/lint-prose.sh                 # branch + uncommitted lines vs origin/main
     qa/lint-prose.sh --staged        # staged lines (pre-commit)
     qa/lint-prose.sh --all docs/     # whole files, no diff filter
     qa/lint-prose.sh --json          # machine-readable findings
@@ -161,14 +161,26 @@ def git(*args: str) -> str:
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
+def diff_path(header: str) -> str | None:
+    """Decode the path in a `+++ b/...` header (tab-terminated, maybe C-quoted)."""
+    raw = header[4:].rstrip("\n").split("\t", 1)[0]
+    if raw.startswith('"') and raw.endswith('"'):
+        raw = raw[1:-1].encode("latin-1", "backslashreplace").decode("unicode_escape").encode("latin-1").decode("utf-8")
+    return raw[2:] if raw.startswith("b/") else None
+
+
 def changed_lines(diff_args: list[str]) -> dict[str, set[int]]:
     """Map each changed file to the line numbers the diff adds."""
-    out = git("diff", "--no-color", "--unified=0", "--diff-filter=ACMR", *diff_args)
+    out = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
+                          "--unified=0", "--diff-filter=ACMR", *diff_args],
+                         capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0:
+        sys.exit(f"prose: git diff failed: {out.stderr.strip()}")
     result: dict[str, set[int]] = {}
     current = None
-    for line in out.splitlines():
+    for line in out.stdout.splitlines():
         if line.startswith("+++ "):
-            current = line[6:] if line.startswith("+++ b/") else None
+            current = diff_path(line)
             if current:
                 result.setdefault(current, set())
         elif current and (m := HUNK.match(line)):
@@ -193,7 +205,8 @@ def default_diff() -> list[str]:
 
     In GitHub Actions a pull_request checkout is a merge commit whose first
     parent is the base tip, and a push has the previous tip as HEAD^1, so
-    `fetch-depth: 2` is enough history. Locally, diff against origin/main.
+    `fetch-depth: 2` is enough history. Locally, diff the working tree
+    against the merge base with origin/main.
     """
     if os.environ.get("GITHUB_ACTIONS") == "true":
         if ref_exists("HEAD^1"):
@@ -201,7 +214,9 @@ def default_diff() -> list[str]:
         sys.exit("prose: need the parent commit; set fetch-depth: 2 on actions/checkout")
     for ref in (os.environ.get("PROSE_BASE"), "origin/main", "origin/master"):
         if ref and ref_exists(ref):
-            return [f"{ref}...HEAD"]
+            # Merge base against the working tree: commits on this branch plus
+            # staged and unstaged edits, so a pre-commit run sees pending text.
+            return [git("merge-base", ref, "HEAD").strip()]
     sys.exit("prose: cannot find a base ref; pass --base or --all")
 
 
@@ -311,7 +326,7 @@ def main() -> int:
         listed = git("ls-files", "--", *(args.paths or ["."])).splitlines()
         lines: dict[str, set[int] | None] = {p: None for p in listed}
     else:
-        diff_args = ["--cached"] if args.staged else ([f"{args.base}...HEAD"] if args.base else default_diff())
+        diff_args = ["--cached"] if args.staged else ([git("merge-base", args.base, "HEAD").strip()] if args.base else default_diff())
         lines = dict(changed_lines(diff_args + ["--", *args.paths]))
     targets = sorted(p for p in lines if wanted(p, cfg) and (root / p).is_file())
     if not targets:

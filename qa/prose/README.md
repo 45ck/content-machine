@@ -8,7 +8,7 @@
 Only lines that a change adds are reported, so existing text never blocks unrelated work.
 
 ```sh
-qa/lint-prose.sh                  # lines changed against origin/main
+qa/lint-prose.sh                  # branch commits and uncommitted edits vs origin/main
 qa/lint-prose.sh --staged         # staged lines, as the pre-commit hook runs it
 qa/lint-prose.sh --all docs/      # whole files
 qa/lint-prose.sh --json           # one JSON object per finding, for agents
