@@ -5,7 +5,7 @@ import {
   loadProductionArchetypeRegistry,
   validateProductionArchetypeImplementationPaths,
 } from './production-registry';
-import { ProductionArchetypeRegistrySchema } from './production-schema';
+import { ProductionArchetypeRegistrySchema } from '../domain';
 
 const tranchePath = resolvePackagePath(
   import.meta.url,

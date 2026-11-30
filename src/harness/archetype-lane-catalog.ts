@@ -5,7 +5,7 @@ import {
   ProductionArchetypeFamilySchema,
   ProductionArchetypeStatusSchema,
   ProductionCostClassSchema,
-} from '../archetypes/production-schema';
+} from '../domain';
 
 export const ArchetypeLaneCatalogRequestSchema = z
   .object({

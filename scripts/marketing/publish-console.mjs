@@ -47,15 +47,6 @@ function parseArgs(argv) {
   return args;
 }
 
-function htmlEscape(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 function json(res, statusCode, body) {
   const payload = JSON.stringify(body, null, 2);
   res.writeHead(statusCode, {
@@ -239,7 +230,11 @@ function metricsStatusFromRecord(record, now, dueSoonHours) {
     pickKeyName(keys, ['metrics_status', 'snapshot_status', 'status']) ??
     pickKeyName(keys, ['metrics_due_status']);
 
-  const statusRaw = statusKey ? String(record[statusKey] ?? '').trim().toLowerCase() : '';
+  const statusRaw = statusKey
+    ? String(record[statusKey] ?? '')
+        .trim()
+        .toLowerCase()
+    : '';
   if (statusRaw === 'overdue' || statusRaw === 'due_soon' || statusRaw === 'due-soon') {
     return statusRaw === 'due-soon' ? 'due_soon' : statusRaw;
   }
@@ -268,79 +263,118 @@ function distributionStatusFromRecord(record) {
 
 function deriveJoinKey(record) {
   const keys = Object.keys(record);
-  const id = pickFirst(record, [
-    pickKeyName(keys, ['distribution_id', 'post_id', 'external_id', 'video_id', 'short_id', 'id']),
-    'distribution_id',
-    'post_id',
-    'external_id',
-    'video_id',
-    'short_id',
-    'id',
-  ].filter(Boolean));
+  const id = pickFirst(
+    record,
+    [
+      pickKeyName(keys, [
+        'distribution_id',
+        'post_id',
+        'external_id',
+        'video_id',
+        'short_id',
+        'id',
+      ]),
+      'distribution_id',
+      'post_id',
+      'external_id',
+      'video_id',
+      'short_id',
+      'id',
+    ].filter(Boolean)
+  );
 
-  const url = pickFirst(record, [
-    pickKeyName(keys, ['post_url', 'url', 'permalink', 'link']),
-    'post_url',
-    'url',
-    'permalink',
-    'link',
-  ].filter(Boolean));
+  const url = pickFirst(
+    record,
+    [
+      pickKeyName(keys, ['post_url', 'url', 'permalink', 'link']),
+      'post_url',
+      'url',
+      'permalink',
+      'link',
+    ].filter(Boolean)
+  );
 
-  const platform = pickFirst(record, [
-    pickKeyName(keys, ['platform', 'channel', 'network', 'destination']),
-    'platform',
-    'channel',
-    'network',
-    'destination',
-  ].filter(Boolean));
+  const platform = pickFirst(
+    record,
+    [
+      pickKeyName(keys, ['platform', 'channel', 'network', 'destination']),
+      'platform',
+      'channel',
+      'network',
+      'destination',
+    ].filter(Boolean)
+  );
 
   // Prefer URL when present, otherwise platform+id, otherwise any stable id-ish field.
   if (String(url ?? '').trim()) return `url:${normalizeKeyPart(url)}`;
   if (String(id ?? '').trim()) return `id:${normalizeKeyPart(platform)}:${normalizeKeyPart(id)}`;
 
-  const path = pickFirst(record, [
-    pickKeyName(keys, ['video_path', 'artifact_path', 'path', 'output_path']),
-    'video_path',
-    'artifact_path',
-    'path',
-    'output_path',
-  ].filter(Boolean));
+  const path = pickFirst(
+    record,
+    [
+      pickKeyName(keys, ['video_path', 'artifact_path', 'path', 'output_path']),
+      'video_path',
+      'artifact_path',
+      'path',
+      'output_path',
+    ].filter(Boolean)
+  );
   if (String(path ?? '').trim()) return `path:${normalizeKeyPart(path)}`;
 
   // Fallback: stable-ish composite.
-  const title = pickFirst(record, [pickKeyName(keys, ['title', 'name']), 'title', 'name'].filter(Boolean));
+  const title = pickFirst(
+    record,
+    [pickKeyName(keys, ['title', 'name']), 'title', 'name'].filter(Boolean)
+  );
   return `fallback:${normalizeKeyPart(platform)}:${normalizeKeyPart(title)}:${normalizeKeyPart(id)}`;
 }
 
 function summarizeRecord(record, metricsInfo, now, dueSoonHours) {
   const keys = Object.keys(record);
   const displayId =
-    pickFirst(record, [
-      pickKeyName(keys, ['short_id', 'video_id', 'distribution_id', 'id', 'demo_id']),
-      'short_id',
-      'video_id',
-      'distribution_id',
-      'id',
-      'demo_id',
-    ].filter(Boolean)) || '';
+    pickFirst(
+      record,
+      [
+        pickKeyName(keys, ['short_id', 'video_id', 'distribution_id', 'id', 'demo_id']),
+        'short_id',
+        'video_id',
+        'distribution_id',
+        'id',
+        'demo_id',
+      ].filter(Boolean)
+    ) || '';
 
   const title =
-    pickFirst(record, [pickKeyName(keys, ['title', 'name']), 'title', 'name'].filter(Boolean)) || '';
+    pickFirst(record, [pickKeyName(keys, ['title', 'name']), 'title', 'name'].filter(Boolean)) ||
+    '';
 
   const platform =
-    pickFirst(record, [pickKeyName(keys, ['platform', 'channel', 'network']), 'platform', 'channel', 'network'].filter(Boolean)) ||
-    '';
+    pickFirst(
+      record,
+      [
+        pickKeyName(keys, ['platform', 'channel', 'network']),
+        'platform',
+        'channel',
+        'network',
+      ].filter(Boolean)
+    ) || '';
 
   const postUrl =
-    pickFirst(record, [pickKeyName(keys, ['post_url', 'url', 'permalink', 'link']), 'post_url', 'url', 'permalink', 'link'].filter(Boolean)) ||
-    '';
+    pickFirst(
+      record,
+      [
+        pickKeyName(keys, ['post_url', 'url', 'permalink', 'link']),
+        'post_url',
+        'url',
+        'permalink',
+        'link',
+      ].filter(Boolean)
+    ) || '';
 
   const status = distributionStatusFromRecord(record);
 
   const metricsStatus =
-    metricsInfo?.status ??
-    metricsStatusFromRecord(record, now, dueSoonHours) ??
-    null;
+    metricsInfo?.status ?? metricsStatusFromRecord(record, now, dueSoonHours) ?? null;
 
   const metricsDueAt = metricsInfo?.dueAt ?? null;
 
@@ -396,8 +430,12 @@ async function loadData(batchDirAbs) {
   const publishLedgerText = await safeReadText(files.publishLedger);
   const metricsLedgerText = await safeReadText(files.metricsLedger);
 
-  const publishLedger = publishLedgerText ? parseCsv(publishLedgerText) : { headers: [], records: [] };
-  const metricsLedger = metricsLedgerText ? parseCsv(metricsLedgerText) : { headers: [], records: [] };
+  const publishLedger = publishLedgerText
+    ? parseCsv(publishLedgerText)
+    : { headers: [], records: [] };
+  const metricsLedger = metricsLedgerText
+    ? parseCsv(metricsLedgerText)
+    : { headers: [], records: [] };
 
   // Build a lookup for metrics rows using the same join-key heuristic.
   const metricsByKey = new Map();
@@ -453,7 +491,9 @@ async function loadData(batchDirAbs) {
     if (sr !== 0) return sr;
     const mr = metricsRank(a.metricsStatus) - metricsRank(b.metricsStatus);
     if (mr !== 0) return mr;
-    return String(a.displayId || a.title || a.key).localeCompare(String(b.displayId || b.title || b.key));
+    return String(a.displayId || a.title || a.key).localeCompare(
+      String(b.displayId || b.title || b.key)
+    );
   });
 
   const counts = {
@@ -1052,4 +1092,3 @@ main().catch((err) => {
   console.error(err instanceof Error ? (err.stack ?? err.message) : String(err));
   process.exitCode = 2;
 });
-
