@@ -8,3 +8,5 @@ vocabulary = [
   ".vale/styles/config/vocabularies/Shared/accept.txt",
   ".vale/styles/config/vocabularies/Local/accept.txt",
 ]
+# Accepted by Harper only: a Vale vocabulary entry would exempt it from term rules.
+harper_words = ["Quantive"]

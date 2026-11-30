@@ -207,7 +207,9 @@ def default_diff() -> list[str]:
 
 def vocabulary_words(root: Path, cfg: dict) -> list[str]:
     paths = cfg["vocabulary"]
-    words = []
+    # Words Harper should accept but Vale must not, because a Vale vocabulary
+    # entry would also exempt it from term rules (bare "Quantive").
+    words = list(cfg.get("harper_words", []))
     for rel in [paths] if isinstance(paths, str) else paths:
         path = root / rel
         if not rel or not path.is_file():

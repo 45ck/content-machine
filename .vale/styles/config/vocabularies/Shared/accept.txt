@@ -1,7 +1,6 @@
 Content Factory
 Content Machine
 Actor Foundry
-Quantive
 Quantive Audio
 Quantive Delivery
 Quantive HCI

@@ -19,6 +19,7 @@ Each finding reads `path:line:col: tool/Rule: message -> suggestion`. The first 
 ## When a finding is wrong
 
 - A real project word (a tool, a name, a codec): add it to `.vale/styles/config/vocabularies/Local/accept.txt`. Words shared by all four 45ck content repos go in `Shared/accept.txt`, which is kept identical across them. One word per line; both Harper and Vale read these files. Vale enforces the exact capitalisation of names (`FFmpeg`, `glTF`); prefix ordinary words with `(?i)` so any casing is accepted.
+- A word Harper should accept but Vale should still police (such as bare `Quantive`, which must be qualified): add it to `harper_words` in `.prose.toml`, because a Vale vocabulary entry would also exempt it from term rules.
 - A noisy Harper rule: add its name to `harper_ignore_extra` in `.prose.toml`.
 - A deprecated term: a repo style such as `.vale/styles/ContentFactory/Terms.yml` maps it to the preferred term from content-factory's `docs/ontology.md`.
 
