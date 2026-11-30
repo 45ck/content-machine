@@ -4,9 +4,27 @@
 
 > **Content Factory family.** [content-factory](https://github.com/45ck/content-factory) is the hub; [actor-foundry](https://github.com/45ck/actor-foundry) supplies 3D assets; [quantive-audio](https://github.com/45ck/quantive-audio) supplies audio measurement and DJ rendering; [content-machine](https://github.com/45ck/content-machine) is earlier lineage. Consumers pin an exact commit and verify hashes; never patch a supplier in place.
 > Shared map, Drive standards and roadmap: [docs/org](https://github.com/45ck/content-factory/blob/main/docs/org/README.md). Vocabulary: [ontology](https://github.com/45ck/content-factory/blob/main/docs/ontology.md).
-> **This repository:** earlier lineage. Content Factory reads it for ideas and never writes to it; see `DIRECTION.md` for its own status.
+> **This repository:** retired lineage, not developed since 14 November 2026. Content Factory reads it at a pinned commit and never writes to it; see `docs/content-factory-handoff.md`.
 
 <!-- family-header:end -->
+
+## Maintenance mode
+
+Content Machine is retired. New short-form work belongs in
+[content-factory](https://github.com/45ck/content-factory), not here.
+
+- Accept only changes that keep the repository safe and buildable: CI,
+  security updates and fixes for failing checks. Do not add skills, flows,
+  providers or runtime features.
+- Never rewrite `master` history. Content Factory links to commit
+  `46cfe459d9ffbf40f847399e3f88c7c380074e7b`.
+- If something here is worth reusing, add it to
+  [docs/content-factory-handoff.md](docs/content-factory-handoff.md) and
+  adopt it in Content Factory; do not copy code between the repositories.
+- CI is `.github/workflows/ci.yml`. Its three jobs are the required checks
+  on `master`; keep their names.
+
+The rest of this file describes the codebase as it was last developed.
 
 **content-machine** — local-first short-form video skill pack and runtime for coding-agent CLIs.
 
