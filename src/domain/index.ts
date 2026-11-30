@@ -101,3 +101,14 @@ export * from '../evaluate/schema';
 /** Quality score schemas + types. */
 export * from '../quality-score/label-schema';
 export * from '../quality-score/feature-schema';
+
+// Production archetype registry schemas
+export {
+  ProductionArchetypeFamilySchema,
+  ProductionArchetypeRegistrySchema,
+  ProductionArchetypeSchema,
+  ProductionArchetypeStatusSchema,
+  ProductionCostClassSchema,
+  type ProductionArchetype,
+  type ProductionArchetypeRegistry,
+} from '../archetypes/production-schema';
