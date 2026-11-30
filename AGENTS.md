@@ -1,5 +1,13 @@
 # AGENTS.md
 
+<!-- family-header:start (source: 45ck/content-factory docs/org/agent-guides.md; keep identical across repos except the "This repository" line) -->
+
+> **Content Factory family.** [content-factory](https://github.com/45ck/content-factory) is the hub; [actor-foundry](https://github.com/45ck/actor-foundry) supplies 3D assets; [quantive-audio](https://github.com/45ck/quantive-audio) supplies audio measurement and DJ rendering; [content-machine](https://github.com/45ck/content-machine) is earlier lineage. Consumers pin an exact commit and verify hashes; never patch a supplier in place.
+> Shared map, Drive standards and roadmap: [docs/org](https://github.com/45ck/content-factory/blob/main/docs/org/README.md). Vocabulary: [ontology](https://github.com/45ck/content-factory/blob/main/docs/ontology.md).
+> **This repository:** earlier lineage. Content Factory reads it for ideas and never writes to it; see `DIRECTION.md` for its own status.
+
+<!-- family-header:end -->
+
 **content-machine** — local-first short-form video skill pack and runtime for coding-agent CLIs.
 
 > **Version:** 0.2.x | **License:** MIT | **Direction:** skills + `45ck/prompt-language` flows + deterministic runtime, with the legacy CLI demoted
