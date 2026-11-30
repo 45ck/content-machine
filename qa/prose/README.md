@@ -14,6 +14,8 @@ qa/lint-prose.sh --all docs/      # whole files
 qa/lint-prose.sh --json           # one JSON object per finding, for agents
 ```
 
+It needs Python 3.11 or newer. `--staged` lints the staged (index) version of each file and exits at once when no Markdown is staged.
+
 Each finding reads `path:line:col: tool/Rule: message -> suggestion`. The first run downloads both tools into `~/.cache/prose-tools` (override with `PROSE_TOOLS_CACHE`, or point `HARPER_BIN` and `VALE_BIN` at existing binaries).
 
 ## When a finding is wrong

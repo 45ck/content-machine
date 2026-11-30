@@ -252,7 +252,7 @@ def batches_with_unique_basenames(files: list[str]) -> list[list[str]]:
     return batches
 
 
-def run_harper(files: list[str], root: Path, cfg: dict) -> list[dict]:
+def run_harper(files: list[str], root: Path, cfg: dict, src: Path) -> list[dict]:
     findings = []
     with tempfile.TemporaryDirectory() as tmp:
         dict_path = Path(tmp) / "dictionary.txt"
@@ -264,7 +264,7 @@ def run_harper(files: list[str], root: Path, cfg: dict) -> list[dict]:
             cmd += ["--ignore", ",".join(cfg["harper_ignore"])]
         for batch in batches_with_unique_basenames(files):
             by_name = {os.path.basename(p): p for p in batch}
-            out = subprocess.run(cmd + batch, capture_output=True, text=True, cwd=root)
+            out = subprocess.run(cmd + batch, capture_output=True, text=True, cwd=src)
             start = out.stdout.find("[")
             if start < 0:
                 if out.returncode != 0 and "Lints were found" not in out.stderr:
@@ -286,16 +286,16 @@ def run_harper(files: list[str], root: Path, cfg: dict) -> list[dict]:
     return findings
 
 
-def run_vale(files: list[str], root: Path) -> list[dict]:
-    out = subprocess.run([str(vale_bin()), "--output=JSON", "--no-exit", *files],
-                         capture_output=True, text=True, cwd=root)
+def run_vale(files: list[str], root: Path, src: Path) -> list[dict]:
+    out = subprocess.run([str(vale_bin()), "--output=JSON", "--no-exit", f"--config={root / '.vale.ini'}", *files],
+                         capture_output=True, text=True, cwd=src)
     if out.returncode != 0:
         sys.exit(f"prose: vale failed: {out.stderr.strip()[:2000]}")
     findings = []
     for path, alerts in (json.loads(out.stdout or "{}") or {}).items():
         for a in alerts:
             findings.append({
-                "file": os.path.relpath(path, root) if os.path.isabs(path) else path,
+                "file": os.path.relpath(path, src) if os.path.isabs(path) else path,
                 "line": a["Line"], "column": a["Span"][0], "tool": "vale", "rule": a["Check"],
                 "message": a["Message"], "match": a.get("Match", ""),
                 "suggestions": a.get("Action", {}).get("Params") or [],
@@ -328,7 +328,7 @@ def main() -> int:
     else:
         diff_args = ["--cached"] if args.staged else ([git("merge-base", args.base, "HEAD").strip()] if args.base else default_diff())
         lines = dict(changed_lines(diff_args + ["--", *args.paths]))
-    targets = sorted(p for p in lines if wanted(p, cfg) and (root / p).is_file())
+    targets = sorted(p for p in lines if wanted(p, cfg) and (args.staged or (root / p).is_file()))
     if not targets:
         if not args.json:
             print("prose: no Markdown changes to check")
@@ -336,9 +336,20 @@ def main() -> int:
             print("[]")
         return 0
 
-    findings = run_harper(targets, root, cfg)
-    if cfg["vale"]:
-        findings += run_vale(targets, root)
+    with tempfile.TemporaryDirectory() as staged_dir:
+        src = root
+        if args.staged:
+            # Lint what will be committed (the index), not the working tree.
+            src = Path(staged_dir)
+            for path in targets:
+                blob = subprocess.run(["git", "show", f":{path}"], capture_output=True, cwd=root)
+                if blob.returncode != 0:
+                    sys.exit(f"prose: cannot read staged {path}: {blob.stderr.decode().strip()}")
+                (src / path).parent.mkdir(parents=True, exist_ok=True)
+                (src / path).write_bytes(blob.stdout)
+        findings = run_harper(targets, root, cfg, src)
+        if cfg["vale"]:
+            findings += run_vale(targets, root, src)
     findings = [f for f in findings if lines.get(f["file"]) is None or f["line"] in lines[f["file"]]]
     # Vale.Terms explains a casing miss better than Harper's spelling guess at the same spot.
     vale_spots = {(f["file"], f["line"], f["column"]) for f in findings if f["tool"] == "vale"}

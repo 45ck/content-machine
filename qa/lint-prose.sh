@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 # Grammar, spelling (Harper) and terminology (Vale) on changed Markdown lines.
 # Usage: qa/lint-prose.sh [--staged | --all | --base REF] [--json] [paths...]
+# Needs Python 3.11+; the first run downloads two pinned binaries.
 set -euo pipefail
-exec python3 "$(dirname "${BASH_SOURCE[0]}")/prose/check.py" "$@"
+cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "${BASH_SOURCE[0]}")"
+if [[ "${1:-}" == "--staged" ]]; then
+  # Pre-commit: nothing to do (and no Python needed) unless Markdown is staged.
+  git diff --cached --name-only --diff-filter=ACMR -- '*.md' | grep -q . || exit 0
+fi
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+  echo "prose: Python 3.11+ is required (python3 not found or too old)" >&2
+  exit 1
+fi
+exec python3 qa/prose/check.py "$@"
